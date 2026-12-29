@@ -1,4 +1,4 @@
-﻿# Indizio 4
+﻿# Indizio 4 ? Locale 1.1
 
 Quiz italiano per quattro giocatori e un conduttore. Ogni enigma ha quattro indizi, «Quando?», «Dove?», «Come?» e «Perché?». Le risposte si danno a voce. A ogni manche si qualifica una persona, finché restano tre qualificati e un eliminato.
 
@@ -11,7 +11,7 @@ Quiz italiano per quattro giocatori e un conduttore. Ogni enigma ha quattro indi
 
 ## Telefoni
 
-Sul PC apri **Invita con QR**. Collega i telefoni al Wi-Fi dello stesso router del PC. Il portatile può usare il Wi-Fi o il cavo Ethernet. Non serve Internet. Ogni giocatore scansiona il codice e inserisce un nome. A partita avviata preme **Mi prenoto!** e risponde a voce. Il conduttore conferma il nome evidenziato oppure riapre le prenotazioni. Il ramo [online-beta](https://github.com/Lerd333/Indizio4/tree/online-beta) contiene una variante sperimentale per reti diverse. La versione stabile usa la rete locale per limitare i ritardi nelle prenotazioni.
+Sul PC apri **Invita con QR**. Collega i telefoni al Wi-Fi dello stesso router del PC. Il portatile può usare il Wi-Fi o il cavo Ethernet. Non serve Internet. Ogni giocatore scansiona il codice e inserisce un nome. A partita avviata preme **Mi prenoto!** e risponde a voce. Il conduttore conferma il nome evidenziato oppure riapre le prenotazioni. In questa versione gli aggiornamenti arrivano ai telefoni appena cambia lo stato della partita.
 
 ## Sviluppo
 

@@ -5,6 +5,7 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Linq;
 using System.Collections.Generic;
 
@@ -15,7 +16,29 @@ sealed class Room : IDisposable {
  readonly Action<string> send;
  readonly SemaphoreSlim capacity=new SemaphoreSlim(24);
  volatile bool closed;
- public volatile string State="{}";
+ readonly object stateLock=new object();
+ string state="{}";
+ TaskCompletionSource<bool> changed=new TaskCompletionSource<bool>();
+ public string State {
+  set {
+   TaskCompletionSource<bool> previous;
+   lock(stateLock){
+    state=value;
+    previous=changed;
+    changed=new TaskCompletionSource<bool>();
+   }
+   previous.TrySetResult(true);
+  }
+ }
+ async Task<string> Snapshot(string revision){
+  Task signal;
+  lock(stateLock){
+   if(closed||revision==null||!state.StartsWith("{\"revision\":"+revision+",",StringComparison.Ordinal))return state;
+   signal=changed.Task;
+  }
+  await Task.WhenAny(signal,Task.Delay(5000)).ConfigureAwait(false);
+  lock(stateLock)return state;
+ }
  public string Url {get{return origin+path;}}
  static bool Local(IPAddress ip){
   byte[] a=ip.GetAddressBytes();
@@ -42,7 +65,7 @@ sealed class Room : IDisposable {
    ThreadPool.QueueUserWorkItem(Serve,client);
   }catch(Exception){break;}
  }
- void Serve(object item){
+ async void Serve(object item){
   try{using(var c=(TcpClient)item){
    c.ReceiveTimeout=3000;c.SendTimeout=3000;
    var addr=((IPEndPoint)c.Client.RemoteEndPoint).Address;
@@ -61,7 +84,13 @@ sealed class Room : IDisposable {
    string data="{}",type="application/json",status="404 Not Found";
    if("http://"+headers["Host"]==origin && !closed){
     if(lines[0]=="GET "+path+" HTTP/1.1"){data=phone;type="text/html";status="200 OK";}
-    else if(lines[0]=="GET "+path+"state HTTP/1.1"){data=State;status="200 OK";}
+    else if(lines[0]=="GET "+path+"state HTTP/1.1"){
+     string revision;
+     headers.TryGetValue("X-Revision",out revision);
+     data=await Snapshot(revision);
+     if(closed)return;
+     status="200 OK";
+    }
     else if(lines[0]=="POST "+path+"action HTTP/1.1"&&headers["Origin"]==origin&&headers["Content-Type"]=="application/json"){
      int len=int.Parse(headers["Content-Length"]);if(len<1||len>512)return;
      int start=end+4;
@@ -76,5 +105,5 @@ sealed class Room : IDisposable {
    stream.Write(head,0,head.Length);stream.Write(bytes,0,bytes.Length);
   }}catch(Exception){}finally{capacity.Release();}
  }
- public void Dispose(){closed=true;server.Stop();}
+ public void Dispose(){closed=true;State="{}";server.Stop();}
 }

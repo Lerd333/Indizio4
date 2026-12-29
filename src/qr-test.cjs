@@ -3,13 +3,15 @@
 let app=await chromium.connectOverCDP('http://127.0.0.1:19482'),p=app.contexts()[0].pages()[0]
 p.setDefaultTimeout(15000)
 p.on('pageerror',e=>console.log(e))
-await p.click('.invite')
+await p.evaluate(()=>{sound=false});await p.click('.invite')
 await p.waitForSelector('#qr svg,dialog h2:text("Sala non disponibile")',{timeout:200000})
 if(!await p.locator('#qr svg').count())throw Error(await p.innerText('dialog'))
 await p.waitForTimeout(300)
 let img=png.sync.read(await p.locator('#qr svg').screenshot())
 const url=decode(img.data,img.width,img.height).data
 assert.equal(url,await p.evaluate(()=>room))
+assert.equal(new URL(url).protocol,'http:')
+assert.equal(await p.locator('#online').count(),0)
 let b=await chromium.launch({channel:'msedge'}),phones=[]
 for(let i=0;i<4;i++){
  let t=await b.newPage({viewport:{width:375,height:740}})

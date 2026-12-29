@@ -4,7 +4,7 @@
 h1{font:bold italic 44px/1 system-ui;letter-spacing:-2px;text-shadow:0 4px #6545a7;margin:14px auto 28px}h1 b{color:#ffde41}main{max-width:460px;margin:auto}section{border-radius:24px;padding:20px;background:#1a133acd;border:1px solid #ffffff36}
 h2{font-size:23px;margin:6px auto 14px}p{color:#ddd3ff;margin:10px auto}button,input{font:inherit;text-align:center;width:100%;padding:16px;border:0;border-radius:16px;margin:10px 0}input{background:#100c29;border:1px solid #ad8aff;color:white}button{background:#ffe04b;box-shadow:0 5px #ed931d;font-weight:900;color:#161032;touch-action:manipulation;cursor:pointer}button:disabled{opacity:.55}
 #buzz{min-height:96px;font-size:26px}article{text-align:left;padding:10px;border-bottom:1px solid #ffffff20;overflow-wrap:anywhere}small{display:block;color:#bda4ff;font-size:13px;text-transform:uppercase;letter-spacing:1px}#err{color:#ffaece;font-size:15px}.people{font-size:16px;line-height:1.9;overflow-wrap:anywhere}#msg{color:#48e6d3;font-size:21px}
-</style><body><h1>INDIZIO <b>4</b></h1><main><section id="join"><h2>Entra in partita</h2><form><input maxlength="13" required placeholder="Il tuo nome" aria-label="Il tuo nome" autocomplete="off"><button>Entra</button></form><p id="help">Connessione alla sala…</p></section><div id="game"></div><p id="err"></p></main>
+</style><body><h1>INDIZIO <b>4</b></h1><main><section id="join"><h2>Entra in partita</h2><form><input maxlength="13" required placeholder="Il tuo nome" aria-label="Il tuo nome" autocomplete="off"><button disabled>Entra</button></form><p id="help">Connessione alla sala…</p></section><div id="game"></div><p id="err"></p></main>
 <script>
 const $=s=>document.querySelector(s),token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 let me={id:token(),key:token()},state,last='',pending=false
@@ -54,15 +54,15 @@ function render(s){
 }
 async function poll(){
  try{
- const r=await fetch('state',{cache:'no-store',signal:AbortSignal.timeout?.(4000)})
+ const r=await fetch('state',{cache:'no-store',headers:state&&last?{'X-Revision':String(state.revision)}:{},signal:AbortSignal.timeout?.(8500)})
  const text=await r.text()
  if(!r.ok)throw Error()
  state=JSON.parse(text)
  if(!state.players)throw Error()
  if(last!==text){render(state);last=text}
  $('#err').textContent=''
- }catch{$('#err').textContent='Sala chiusa o connessione interrotta. Riprovo…';last='';if($('#buzz'))$('#buzz').disabled=true}
- setTimeout(poll,document.hidden?1600:400)
+ }catch{$('#err').textContent='Sala chiusa o connessione interrotta. Riprovo…';last='';$('form button').disabled=true;if($('#buzz'))$('#buzz').disabled=true}
+ setTimeout(poll,!last?1200:document.hidden?500:60)
 }
 poll()
 </script></body></html>
