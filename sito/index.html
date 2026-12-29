@@ -2566,7 +2566,7 @@ function solution(){return q[0].split('/')[0]}
 function reveal(){if(modal.open||phase!=='play')return;if(count<4)count++;else hints++;tone(550,750);board()}
 function board(){
 let pos=0,mask=solution().replace(/[\p{L}\p{N}]/gu,l=>++pos<=hints?l:'_')
-main.innerHTML='<div class="round">MANCHE '+(winners.length+1)+' DI 3 '+[0,1,2].map(n=>'<span class="dot '+(n<=winners.length?'on':'')+'"></span>').join('')+'</div><h2>Qual è la soluzione?</h2><div class="clues">'+labels.map((l,i)=>'<div class="clue '+(i<count?'shown':'hidden')+'"><b>'+l+'?</b>'+(i<count?esc(q[i+1]):icon('lock'))+'</div>').join('')+'</div>'+(hints?'<p style="letter-spacing:4px;margin-top:12px;font-weight:1000">'+esc(mask.toUpperCase())+'</p>':'')+'<div class="actions">'+(count<4||hints<pos-1?'<button class="cta" onclick="reveal()">'+(count<4?'Scopri il prossimo indizio':'Scopri una lettera')+'</button>':'')+''+(bag.length?'<button class="ghost" onclick="skip()">Cambia enigma</button>':'')+'</div><div class="roster">'+active.map(i=>'<button style="color:'+colors[i]+'" onclick="confirmWinner('+i+')">'+nameOf(i)+'</button>').join('')+'</div>'
+main.innerHTML='<div class="round">MANCHE '+(winners.length+1)+' DI 3 '+[0,1,2].map(n=>'<span class="dot '+(n<=winners.length?'on':'')+'"></span>').join('')+'</div><h2>Qual è la soluzione?</h2><div class="clues">'+labels.map((l,i)=>'<div class="clue '+(i<count?'shown':'hidden')+'"><b>'+l+'?</b>'+(i<count?esc(q[i+1]):icon('lock'))+'</div>').join('')+'</div>'+(hints?'<p style="letter-spacing:4px;margin-top:12px;font-weight:1000">'+esc(mask.toUpperCase())+'</p>':'')+'<div class="actions">'+(count<4||hints<pos-1?'<button class="cta" onclick="reveal()">'+(count<4?'Scopri il prossimo indizio':'Scopri una lettera')+'</button>':'')+'</div><div class="roster">'+active.map(i=>'<button style="color:'+colors[i]+'" onclick="confirmWinner('+i+')">'+nameOf(i)+'</button>').join('')+'</div>'
  hintText=hints?mask.toUpperCase():''
  if(room&&caller>=0){
   main.querySelectorAll('.roster button').forEach((el,k)=>{el.disabled=active[k]!==caller})
@@ -2578,7 +2578,6 @@ function confirmWinner(i){
  if(room&&caller>=0&&caller!==i)return
  pop('<h2 style="color:'+colors[i]+'">'+nameOf(i)+'</h2><p>Confermi la qualificazione?</p><button class="cta confirm" onclick="award('+i+')">Conferma</button>'+closeBtn)
 }
-function skip(){pop('<h2>Cambiare enigma?</h2><p>Questa manche userà un altro enigma di serie. Le altre manche resteranno invariate.</p><button class="cta" onclick="modal.close();planned[winners.length]=drawStandard();next()">Cambia</button>'+closeBtn)}
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').trim().replace(/^(il |lo |la |le |gli |i |un |una |uno |l[’']|un[’'])/,'').replace(/[^a-z0-9]/g,'')}
 function award(i){
  if(phase!=='play'||!active.includes(i))return

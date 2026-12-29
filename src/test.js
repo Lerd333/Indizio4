@@ -10,6 +10,7 @@ await p.click('.cta');await p.click('.begin')
 for(let i=0;i<3;i++){
 
 
+assert.equal(await p.getByRole('button',{name:'Cambia enigma'}).count(),0)
 assert.equal(await p.locator('main input').count(),0)
 assert.equal(await p.locator('.roster button').count(),4-i)
 assert.equal(await p.locator('.live,.roster svg,.pass,.award').count(),0)

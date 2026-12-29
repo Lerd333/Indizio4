@@ -1,4 +1,4 @@
-﻿# Indizio 4 ? Locale 1.1
+﻿# Indizio 4 ? Locale 1.1.1
 
 Quiz italiano per quattro giocatori e un conduttore. Ogni enigma ha quattro indizi, «Quando?», «Dove?», «Come?» e «Perché?». Le risposte si danno a voce. A ogni manche si qualifica una persona, finché restano tre qualificati e un eliminato.
 

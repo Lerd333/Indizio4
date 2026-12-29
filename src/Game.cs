@@ -4,8 +4,8 @@ using System.Reflection;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 [assembly: AssemblyProduct("Indizio 4 Locale")]
 class Game : Form {
  static string dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Indizio4","v1");
@@ -19,7 +19,7 @@ class Game : Form {
  AppDomain.CurrentDomain.AssemblyResolve+=(s,e)=>{string p=Path.Combine(dir,new AssemblyName(e.Name).Name+".dll");return File.Exists(p)?Assembly.LoadFrom(p):null;};
  Application.EnableVisualStyles();Application.Run(new Game());
  }
- public Game(){Text="Indizio 4 - Locale 1.1";Width=1200;Height=830;StartPosition=FormStartPosition.CenterScreen;BackColor=System.Drawing.Color.FromArgb(16,12,41);Shown+=Init;}
+ public Game(){Text="Indizio 4 - Locale 1.1.1";Width=1200;Height=830;StartPosition=FormStartPosition.CenterScreen;BackColor=System.Drawing.Color.FromArgb(16,12,41);Shown+=Init;}
  async void Init(object sender,EventArgs args){
  try{
  CoreWebView2Environment.SetLoaderDllFolderPath(dir);
