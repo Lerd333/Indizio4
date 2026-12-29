@@ -1,0 +1,15 @@
+*.exe
+*.zip
+*.log
+*.gz
+*.png
+node_modules/
+src/sdk/
+src/lhr_hosts
+src/cf-version.json
+src/*.cjs
+!src/qr-test.cjs
+src/plan.js
+Licenza-cloudflared.txt
+.env*
+src/upgrade.js

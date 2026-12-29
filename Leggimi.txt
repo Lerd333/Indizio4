@@ -1,0 +1,26 @@
+INDIZIO 4
+Quiz per quattro persone sullo stesso dispositivo o con quattro telefoni.
+
+GIOCARE CON IL QR
+Apri Indizio4.exe sul PC e scegli Invita con QR. Il sito statico da solo non ospita una sala.
+Scegli Rete locale oppure Online. Per la rete locale, collega i telefoni al Wi-Fi dello stesso router del PC, che può essere collegato anche via cavo. Usa una rete locale fidata. La sala usa HTTP locale e non richiede account.
+Online consente di usare reti diverse. Mantieni aperta l?app sul PC. Usa soprannomi e condividi il QR soltanto con i giocatori.
+Ogni persona scansiona lo stesso QR, inserisce il proprio nome e preme Entra. Con quattro giocatori premi Prepara partita sul PC.
+Gli indizi compaiono anche sui telefoni. Premi Mi prenoto! per rispondere a voce. Il PC evidenzia il nome della prima prenotazione ricevuta. Tocca il nome e conferma se la risposta è giusta. Se è sbagliata, scegli Riapri prenotazioni.
+Se una pagina si chiude, riapri lo stesso link nello stesso browser. Puoi riutilizzare la sala per altre partite. Per disattivarla torna alla schermata iniziale e scegli Mostra QR e Chiudi sala, oppure chiudi l’app.
+Se il telefono non si collega, verifica che sia sulla stessa rete, senza isolamento tra dispositivi, e che il firewall del PC consenta la connessione locale all’app. A ogni nuova sala cambia il QR.
+
+GIOCARE SUL PC
+
+Su Windows x64 apri Indizio4.exe. Serve Microsoft Edge WebView2, già presente sul PC di sviluppo. L'eseguibile non è firmato digitalmente.
+Per giocare dal browser apri sito/index.html. Il sito è statico e funziona anche offline.
+
+Tocca le schede per cambiare i nomi. Chi si prenota per primo a voce risponde a voce. Il conduttore stabilisce chi ha chiamato per primo.
+Se la risposta è sbagliata, tutti possono prenotarsi di nuovo. Se è giusta, tocca il nome di chi ha indovinato e conferma la qualificazione.
+Chi indovina si qualifica ed esce dalla gara. Dopo la terza manche il riepilogo indica i tre qualificati per il gioco successivo e l'unico eliminato.
+Il pulsante con la casa consente di interrompere la partita. I progressi si azzerano chiudendo la finestra.
+I MIEI ENIGMI
+Nella sala scegli I miei enigmi e poi Nuovo enigma. Inserisci una soluzione e tutti e quattro gli indizi. Puoi modificare una voce toccandone il nome oppure eliminarla.
+Ogni nuovo enigma occupa la prima manche libera. Dalla lista scegli Manche 1, 2, 3 o Escluso. Se sposti un enigma su una manche occupata i due enigmi si scambiano. Se un enigma escluso sostituisce un altro, quello precedente torna tra gli esclusi.
+Premi Prepara partita e poi Modifica manche per rivedere le scelte prima di iniziare. Le manche libere usano enigmi di serie casuali. Premi Nascondi scelte prima di mostrare lo schermo ai concorrenti.
+Il salvataggio è locale e separato tra app e browser. Nel browser usa lo stesso profilo e percorso del sito. Cancellando i dati del sito perdi anche gli enigmi.

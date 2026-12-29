@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@fontsource-variable/nunito-sans": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "jsqr": "^1.4.0",
+    "playwright-core": "^1.66.1",
+    "pngjs": "^7.0.0",
+    "qrcode-generator": "^2.0.4"
+  }
+}

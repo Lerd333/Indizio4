@@ -1,0 +1,3 @@
+const fs=require('fs'),read=p=>fs.readFileSync(p,'utf8'),font=p=>fs.readFileSync('node_modules/'+p+'.woff2').toString('base64')
+fs.writeFileSync('../sito/index.html',read('page.html').replace('FONT1',font('@fontsource/barlow-condensed/files/barlow-condensed-latin-900-normal')).replace('FONT2',font('@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal')).replace('/*QUIZ*/',()=>read('quiz.js')).replace('/*APP*/',()=>read('node_modules/qrcode-generator/dist/qrcode.js')+'\n'+read('lan.js')+'\n'+read('editor.js')+'\n'+read('app.js')))
+fs.writeFileSync('../sito/Licenze.txt',['@fontsource/barlow-condensed','@fontsource-variable/nunito-sans'].map(p=>read('node_modules/'+p+'/LICENSE')).join('\n'))

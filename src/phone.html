@@ -1,0 +1,68 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Indizio 4 · Giocatore</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#492188,#100c29 80%);color:white;min-height:100svh;font:600 17px system-ui;margin:0;text-align:center;padding:24px 16px}
+h1{font:bold italic 44px/1 system-ui;letter-spacing:-2px;text-shadow:0 4px #6545a7;margin:14px auto 28px}h1 b{color:#ffde41}main{max-width:460px;margin:auto}section{border-radius:24px;padding:20px;background:#1a133acd;border:1px solid #ffffff36}
+h2{font-size:23px;margin:6px auto 14px}p{color:#ddd3ff;margin:10px auto}button,input{font:inherit;text-align:center;width:100%;padding:16px;border:0;border-radius:16px;margin:10px 0}input{background:#100c29;border:1px solid #ad8aff;color:white}button{background:#ffe04b;box-shadow:0 5px #ed931d;font-weight:900;color:#161032;touch-action:manipulation;cursor:pointer}button:disabled{opacity:.55}
+#buzz{min-height:96px;font-size:26px}article{text-align:left;padding:10px;border-bottom:1px solid #ffffff20;overflow-wrap:anywhere}small{display:block;color:#bda4ff;font-size:13px;text-transform:uppercase;letter-spacing:1px}#err{color:#ffaece;font-size:15px}.people{font-size:16px;line-height:1.9;overflow-wrap:anywhere}#msg{color:#48e6d3;font-size:21px}
+</style><body><h1>INDIZIO <b>4</b></h1><main><section id="join"><h2>Entra in partita</h2><form><input maxlength="13" required placeholder="Il tuo nome" aria-label="Il tuo nome" autocomplete="off"><button>Entra</button></form><p id="help">Connessione alla sala…</p></section><div id="game"></div><p id="err"></p></main>
+<script>
+const $=s=>document.querySelector(s),token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let me={id:token(),key:token()},state,last='',pending=false
+try{me=JSON.parse(localStorage.getItem(location.pathname))||me;localStorage.setItem(location.pathname,JSON.stringify(me))}catch{}
+async function post(data){
+ try{
+ const r=await fetch('action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...me,...data}),signal:AbortSignal.timeout?.(4500)})
+ if(!r.ok)throw Error()
+ }catch{$('#err').textContent='Invio non riuscito. Riprova.'}
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault()
+ let name=$('input').value.trim()
+ if(!name||!state)return
+ if(state.players.some(p=>p.name.toLowerCase()===name.toLowerCase())){$('#help').textContent='Nome già in uso. Scegline un altro.';return}
+ $('#help').textContent='Ingresso in corso…'
+ await post({type:'join',name})
+ setTimeout(()=>{if(!$('#join').hidden)$('#help').textContent='Ingresso non riuscito. Verifica nome e posti disponibili.'},1800)
+}
+async function buzz(){
+ if(pending)return
+ pending=true;$('#buzz').disabled=true;$('#buzz').textContent='Invio…'
+ const epoch=state.epoch
+ await post({type:'buzz',epoch})
+ pending=false
+ setTimeout(()=>{if($('#buzz')&&state.epoch===epoch){$('#buzz').disabled=false;$('#buzz').textContent='Mi prenoto!'}},650)
+}
+function render(s){
+ const i=s.players.findIndex(p=>p.id===me.id)
+ $('#join').hidden=i>=0
+ if(i<0){
+  $('#game').innerHTML=''
+  $('form button').disabled=s.phase!=='home'||s.players.length>=4
+  $('#help').textContent=s.phase!=='home'?'Partita già in corso':s.players.length===4?'Sala piena':s.players.length+' / 4 giocatori'
+  return
+ }
+ const name=j=>esc(s.players[j].name),won=s.winners.includes(i)
+ let html='<h2>'+name(i)+'</h2>'
+ if(s.phase==='home')html+='<p>Sei nella sala · '+s.players.length+'/4</p><p class="people">'+s.players.map((_,j)=>name(j)).join(' · ')+'</p><p>Attendi l’avvio sul PC.</p>'
+ if(s.phase==='play'){
+  html+='<small>Manche '+(s.winners.length+1)+' di 3</small>'+s.clues.map((x,j)=>'<article><small>'+['Quando','Dove','Come','Perché'][j]+'?</small>'+esc(x)+'</article>').join('')+'<p>'+esc(s.letters)+'</p>'
+  html+=won?'<p id="msg">Hai già superato il gioco!</p>':s.caller<0?'<button id="buzz" onclick="buzz()">Mi prenoto!</button><p>Prenotati e rispondi a voce.</p>':'<p id="msg">'+(s.caller===i?'Tocca a te! Rispondi a voce.':'Risponde '+name(s.caller))+'</p>'
+ }
+ if(s.phase==='win')html+='<p>Ha indovinato '+name(s.winners[s.winners.length-1])+'</p><h2>'+esc(s.solution)+'</h2>'
+ if(s.phase==='end')html+='<p id="msg">'+(won?'Hai superato il gioco!':'Sei fuori gara')+'</p><p>Passano al prossimo gioco</p>'+s.winners.map(name).join(' · ')
+ $('#game').innerHTML='<section>'+html+'</section>'
+}
+async function poll(){
+ try{
+ const r=await fetch('state',{cache:'no-store',signal:AbortSignal.timeout?.(4000)})
+ const text=await r.text()
+ if(!r.ok)throw Error()
+ state=JSON.parse(text)
+ if(!state.players)throw Error()
+ if(last!==text){render(state);last=text}
+ $('#err').textContent=''
+ }catch{$('#err').textContent='Sala chiusa o connessione interrotta. Riprovo…';last='';if($('#buzz'))$('#buzz').disabled=true}
+ setTimeout(poll,document.hidden?1600:400)
+}
+poll()
+</script></body></html>

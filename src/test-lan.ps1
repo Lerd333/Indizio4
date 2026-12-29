@@ -1,0 +1,6 @@
+﻿$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=19481"
+$env:WEBVIEW2_USER_DATA_FOLDER=Join-Path $env:TEMP "Indizio4-test-qr"
+$proc=Start-Process .\Indizio4-test.exe -WindowStyle Hidden -PassThru
+Start-Sleep -Seconds 2
+node qr-test.cjs $args[0]
+$proc.Refresh(); $null=$proc.CloseMainWindow(); if(!$proc.WaitForExit(3000)){Stop-Process -Id $proc.Id}
