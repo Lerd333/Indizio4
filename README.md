@@ -1,4 +1,4 @@
-﻿# Indizio 4 ? Locale 1.1.1
+﻿# Indizio 4 ? Locale 1.2.0
 
 Quiz italiano per quattro giocatori e un conduttore. Ogni enigma ha quattro indizi, «Quando?», «Dove?», «Come?» e «Perché?». Le risposte si danno a voce. A ogni manche si qualifica una persona, finché restano tre qualificati e un eliminato.
 
@@ -8,6 +8,10 @@ Quiz italiano per quattro giocatori e un conduttore. Ogni enigma ha quattro indi
 - Puoi anche aprire `sito/index.html` in un browser per giocare sullo stesso dispositivo.
 - In **I miei enigmi** puoi scrivere nuovi indizi e assegnarli alle tre manche. I dati sono salvati localmente e separati tra browser e app.
 - In **Prepara partita** puoi cambiare l'ordine degli enigmi. Nascondi la selezione prima di condividere lo schermo.
+
+## Spostare gli enigmi su un altro computer
+
+In **I miei enigmi** scegli **Salva ed esporta**. Trasferisci il file JSON sul secondo PC, apri **I miei enigmi ? Importa file** e controlla le tre manche prima di confermare. Il file contiene tutte le soluzioni e i quattro indizi di ogni enigma personale, anche quelli esclusi dalla partita. Le manche di serie restano casuali. Tieni il file lontano dagli occhi dei concorrenti.
 
 ## Telefoni
 

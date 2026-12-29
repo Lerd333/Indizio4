@@ -28,7 +28,7 @@ function assign(i,r,fromList){
 }
 function library(message=''){
  pop('<h2>I miei enigmi</h2><p class="note">Scegli una manche accanto a ogni enigma. Se è già occupata, i due enigmi si scambiano di posto.</p><button class="cta" onclick="editor()">+ Nuovo enigma</button>'+
- '<div id="warning" role="status">'+(storageError?'Archivio non disponibile':message)+'</div><div class="items">'+custom.map((row,i)=>'<div><button onclick="editor('+i+')">'+icon('edit',16)+' '+esc(row[0])+'</button><select aria-label="Manche per enigma '+(i+1)+'" onchange="assign('+i+',Number(this.value),true)"><option value="-1">Escluso</option>'+rounds.map(r=>'<option value="'+r+'" '+(slots[r]===i?'selected':'')+'>Manche '+(r+1)+'</option>').join('')+'</select><button class="small" onclick="removeItem('+i+')">Elimina</button></div>').join('')+(custom.length?'':'<p>Ancora nessun enigma. Aggiungi una soluzione e quattro indizi.</p>')+'</div><button class="ghost" onclick="setup(true)">Configura le manche</button><br><button class="small" onclick="modal.close()">Torna alla sala</button>')
+ '<div class="transfer"><button class="ghost" id="exportFile" onclick="exportLibrary()">Salva ed esporta</button><button class="ghost" id="openFile" onclick="document.getElementById(&quot;archive&quot;).click()">Importa file</button><input hidden type="file" id="archive" accept=".json,application/json" onchange="readLibrary(this)"></div><div id="warning" role="status">'+(storageError?'Archivio non disponibile':message)+'</div><div class="items">'+custom.map((row,i)=>'<div><button onclick="editor('+i+')">'+icon('edit',16)+' '+esc(row[0])+'</button><select aria-label="Manche per enigma '+(i+1)+'" onchange="assign('+i+',Number(this.value),true)"><option value="-1">Escluso</option>'+rounds.map(r=>'<option value="'+r+'" '+(slots[r]===i?'selected':'')+'>Manche '+(r+1)+'</option>').join('')+'</select><button class="small" onclick="removeItem('+i+')">Elimina</button></div>').join('')+(custom.length?'':'<p>Ancora nessun enigma. Aggiungi una soluzione e quattro indizi.</p>')+'</div><button class="ghost" onclick="setup(true)">Configura le manche</button><br><button class="small" onclick="modal.close()">Torna alla sala</button>')
 }
 function setup(editing=false){
  if(room&&players.length<4)return lobby()
@@ -56,5 +56,63 @@ function editor(index=-1){
   const order=slots.slice()
   if(index<0&&order.includes(-1))order[order.indexOf(-1)]=items.length-1
   if(saveLibrary(items,order))library('Enigma salvato')
+ }
+}
+
+function exportLibrary(){
+ const file={format:'Indizio4',version:1,items:custom,slots}
+ const blob=new Blob([JSON.stringify(file)],{type:'application/json'})
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(blob)
+ link.download='Indizio4-'+new Date().toISOString().slice(0,19).replaceAll(':','-')+'.json'
+ document.body.append(link)
+ link.click()
+ link.remove()
+ setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+ $('#warning').textContent='Esportazione avviata · '+custom.length+' enigmi personali e 3 manche. Cerca il file nei download.'
+}
+function parseLibrary(text){
+ const data=JSON.parse(text.replace(/^\uFEFF/,''))
+ if(data?.format!=='Indizio4'||data.version!==1)throw Error()
+ const {items,slots}=data
+ if(!Array.isArray(items)||!Array.isArray(slots)||slots.length!==3)throw Error()
+ const seen=new Set()
+ for(const row of items){
+  if(!Array.isArray(row)||row.length!==5||row.some((v,i)=>typeof v!=='string'||!v.trim()||v.length>(i?120:70)||/[\r\n\0]/.test(v)))throw Error()
+  const key=norm(row[0])
+  if(!key||row[0].includes('/')||seen.has(key))throw Error()
+  seen.add(key)
+ }
+ const assigned=slots.filter(i=>i!==-1)
+ if(assigned.some(i=>!Number.isInteger(i)||i<0||i>=items.length)||new Set(assigned).size!==assigned.length)throw Error()
+ return {items,slots}
+}
+async function readLibrary(input){
+ const file=input.files[0]
+ if(!file)return
+ input.value=''
+ let data
+ try{
+  if(file.size>16*1024*1024)throw Error()
+  data=parseLibrary(await file.text())
+ }catch{
+  if(input.isConnected)$('#warning').textContent='File non valido. Scegli un file JSON esportato da Indizio 4. Nessuna modifica effettuata.'
+  return
+ }
+ if(!input.isConnected||!modal.open)return
+ const {items,slots:order}=data
+ const list=order.map((i,r)=>'<div><strong>Manche '+(r+1)+'</strong> · '+(i<0?'Di serie · casuale':esc(items[i][0]))+'</div>').join('')
+ const keys=new Set(items.map(row=>norm(row[0])))
+ const extras=custom.filter(row=>!keys.has(norm(row[0])))
+ const conflicts=custom.length-extras.length
+ pop('<h2>Importa archivio</h2><p>'+items.length+' enigmi personali · 3 manche</p><div class="summary">'+list+'</div>'+
+ (custom.length?'<p class="note">Verranno caricate le manche del file. Puoi unire gli archivi o sostituire tutti i '+custom.length+' enigmi locali.</p>'+(conflicts?'<p class="note">Per le '+conflicts+' soluzioni già presenti, unendo gli archivi verranno usati gli indizi del file.</p>':''):'')+
+ '<div id="warning" role="alert"></div><button class="cta" id="acceptFile">'+(custom.length?'Unisci archivi':'Importa')+'</button>'+
+ (custom.length?'<br><button class="ghost" id="replaceFile">Sostituisci tutto</button>':'')+'<br><button class="small" onclick="library()">Annulla</button>')
+ const apply=rows=>{if(saveLibrary(rows,order))library('Importazione completata · '+rows.length+' enigmi e 3 manche')}
+ $('#acceptFile').onclick=()=>apply(items.concat(extras))
+ if(custom.length)$('#replaceFile').onclick=()=>{
+  pop('<h2>Sostituire tutto?</h2><p>Gli enigmi e le manche presenti su questo dispositivo saranno sostituiti dal contenuto del file.</p><div id="warning"></div><button class="cta" id="replaceConfirm">Sostituisci tutto</button><br><button class="small" onclick="library()">Annulla</button>')
+  $('#replaceConfirm').onclick=()=>apply(items)
  }
 }

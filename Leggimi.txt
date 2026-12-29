@@ -23,3 +23,7 @@ Nella sala scegli I miei enigmi e poi Nuovo enigma. Inserisci una soluzione e tu
 Ogni nuovo enigma occupa la prima manche libera. Dalla lista scegli Manche 1, 2, 3 o Escluso. Se sposti un enigma su una manche occupata i due enigmi si scambiano. Se un enigma escluso sostituisce un altro, quello precedente torna tra gli esclusi.
 Premi Prepara partita e poi Modifica manche per rivedere le scelte prima di iniziare. Le manche libere usano enigmi di serie casuali. Premi Nascondi scelte prima di mostrare lo schermo ai concorrenti.
 Il salvataggio è locale e separato tra app e browser. Nel browser usa lo stesso profilo e percorso del sito. Cancellando i dati del sito perdi anche gli enigmi.
+
+TRASFERIRE GLI ENIGMI
+In I miei enigmi premi Salva ed esporta. Copia il file JSON dai download sul nuovo portatile e apri I miei enigmi > Importa file. Controlla la scaletta e conferma. Il file include le soluzioni e tutti gli indizi personali, anche quelli esclusi. Le manche di serie restano casuali.
+Se hai già degli enigmi puoi unire i due archivi oppure sostituire quello locale. In caso di soluzioni uguali prevalgono gli indizi del file. Le tre manche importate diventano quelle attive.
