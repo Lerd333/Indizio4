@@ -1,4 +1,4 @@
-# Indizio 4
+﻿# Indizio 4
 
 Quiz italiano per quattro giocatori e un conduttore. Ogni enigma ha quattro indizi, «Quando?», «Dove?», «Come?» e «Perché?». Le risposte si danno a voce. A ogni manche si qualifica una persona, finché restano tre qualificati e un eliminato.
 
@@ -11,7 +11,7 @@ Quiz italiano per quattro giocatori e un conduttore. Ogni enigma ha quattro indi
 
 ## Telefoni
 
-In **Invita con QR** scegli la rete locale oppure la modalità online. Ogni giocatore scansiona il codice e inserisce un nome. A partita avviata preme **Mi prenoto!** e risponde a voce. Il conduttore conferma il nome evidenziato oppure riapre le prenotazioni. Per giocare da luoghi diversi serve una chiamata audio separata.
+Sul PC apri **Invita con QR**. Collega i telefoni al Wi-Fi dello stesso router del PC. Il portatile può usare il Wi-Fi o il cavo Ethernet. Non serve Internet. Ogni giocatore scansiona il codice e inserisce un nome. A partita avviata preme **Mi prenoto!** e risponde a voce. Il conduttore conferma il nome evidenziato oppure riapre le prenotazioni. Il ramo [online-beta](https://github.com/Lerd333/Indizio4/tree/online-beta) contiene una variante sperimentale per reti diverse. La versione stabile usa la rete locale per limitare i ritardi nelle prenotazioni.
 
 ## Sviluppo
 
@@ -24,7 +24,7 @@ node build.js
 .\build.ps1
 ```
 
-La build integra gli asset web nell'eseguibile. Gli enigmi di serie sono in `src/quiz.js`. Per i test nel browser installa Edge ed esegui `node test.js` e `node check-order.js`. Il test locale con quattro client usa `.\test-lan.ps1` dopo la compilazione con `.\trial.ps1`.
+La build integra gli asset web nell'eseguibile. Gli enigmi di serie sono in `src/quiz.js`. Per i test nel browser installa Edge ed esegui `node test.js` e `node check-order.js`. Il test locale con quattro client usa `.\test-lan.ps1` dopo la compilazione con `.\build.ps1`.
 
 ## Componenti
 

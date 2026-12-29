@@ -3,8 +3,7 @@ Quiz per quattro persone sullo stesso dispositivo o con quattro telefoni.
 
 GIOCARE CON IL QR
 Apri Indizio4.exe sul PC e scegli Invita con QR. Il sito statico da solo non ospita una sala.
-Scegli Rete locale oppure Online. Per la rete locale, collega i telefoni al Wi-Fi dello stesso router del PC, che può essere collegato anche via cavo. Usa una rete locale fidata. La sala usa HTTP locale e non richiede account.
-Online consente di usare reti diverse. Mantieni aperta l?app sul PC. Usa soprannomi e condividi il QR soltanto con i giocatori.
+Collega i telefoni al Wi-Fi dello stesso router del PC, che può essere collegato anche via cavo. Usa una rete locale fidata. La sala usa HTTP locale e non richiede account.
 Ogni persona scansiona lo stesso QR, inserisce il proprio nome e preme Entra. Con quattro giocatori premi Prepara partita sul PC.
 Gli indizi compaiono anche sui telefoni. Premi Mi prenoto! per rispondere a voce. Il PC evidenzia il nome della prima prenotazione ricevuta. Tocca il nome e conferma se la risposta è giusta. Se è sbagliata, scegli Riapri prenotazioni.
 Se una pagina si chiude, riapri lo stesso link nello stesso browser. Puoi riutilizzare la sala per altre partite. Per disattivarla torna alla schermata iniziale e scegli Mostra QR e Chiudi sala, oppure chiudi l’app.

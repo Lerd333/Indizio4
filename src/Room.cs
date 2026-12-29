@@ -9,9 +9,9 @@ using System.Linq;
 using System.Collections.Generic;
 
 
-sealed partial class Room : IDisposable {
+sealed class Room : IDisposable {
  readonly TcpListener server;
- volatile string origin; readonly bool online; readonly string path,phone;
+ readonly string origin,path,phone;
  readonly Action<string> send;
  readonly SemaphoreSlim capacity=new SemaphoreSlim(24);
  volatile bool closed;
@@ -21,17 +21,17 @@ sealed partial class Room : IDisposable {
   byte[] a=ip.GetAddressBytes();
   return a.Length==4&&(a[0]==10||a[0]==192&&a[1]==168||a[0]==172&&a[1]>=16&&a[1]<=31);
  }
- public Room(string page,Action<string> notify,bool internet){
-  online=internet;
+ public Room(string page,Action<string> notify){
+
   var ips=NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up)
     .Select(n=>n.GetIPProperties()).Where(p=>p.GatewayAddresses.Any(g=>g.Address.AddressFamily==AddressFamily.InterNetwork))
     .SelectMany(p=>p.UnicastAddresses).Select(a=>a.Address).Where(Local);
-  var ip=online?IPAddress.Loopback:ips.FirstOrDefault();
+  var ip=ips.FirstOrDefault();
   if(ip==null)throw new IOException("Collega il PC a una rete locale con router e riprova.");
   phone=page;send=notify;
   server=new TcpListener(ip,0);
   server.Start(32);
-  origin=online?null:"http://"+server.LocalEndpoint;
+  origin="http://"+server.LocalEndpoint;
   path="/"+Guid.NewGuid().ToString("N")+"/";
   var thread=new Thread(Listen){IsBackground=true};thread.Start();
  }
@@ -46,7 +46,7 @@ sealed partial class Room : IDisposable {
   try{using(var c=(TcpClient)item){
    c.ReceiveTimeout=3000;c.SendTimeout=3000;
    var addr=((IPEndPoint)c.Client.RemoteEndPoint).Address;
-   if(closed||origin==null||(online?!IPAddress.IsLoopback(addr):!Local(addr)))return;
+   if(closed||origin==null||!Local(addr))return;
    var stream=c.GetStream();
    var buf=new byte[12288];int n=0,end=-1;
    while(n<buf.Length){
@@ -59,7 +59,7 @@ sealed partial class Room : IDisposable {
    var headers=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
    foreach(string line in lines.Skip(1)){int k=line.IndexOf(':');if(k>0)headers[line.Substring(0,k)]=line.Substring(k+1).Trim();}
    string data="{}",type="application/json",status="404 Not Found";
-   if((online?"https://":"http://")+headers["Host"]==origin && !closed){
+   if("http://"+headers["Host"]==origin && !closed){
     if(lines[0]=="GET "+path+" HTTP/1.1"){data=phone;type="text/html";status="200 OK";}
     else if(lines[0]=="GET "+path+"state HTTP/1.1"){data=State;status="200 OK";}
     else if(lines[0]=="POST "+path+"action HTTP/1.1"&&headers["Origin"]==origin&&headers["Content-Type"]=="application/json"){
@@ -76,5 +76,5 @@ sealed partial class Room : IDisposable {
    stream.Write(head,0,head.Length);stream.Write(bytes,0,bytes.Length);
   }}catch(Exception){}finally{capacity.Release();}
  }
- public void Dispose(){closed=true;Disconnect();server.Stop();}
+ public void Dispose(){closed=true;server.Stop();}
 }
