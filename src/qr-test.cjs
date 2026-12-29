@@ -1,7 +1,7 @@
 ﻿const {chromium}=require('playwright-core'),assert=require('node:assert'),png=require('pngjs').PNG,decode=require('jsqr')
 ;(async()=>{
 let app=await chromium.connectOverCDP('http://127.0.0.1:19481'),p=app.contexts()[0].pages()[0]
-p.setDefaultTimeout(5000)
+p.setDefaultTimeout(15000)
 p.on('pageerror',e=>console.log(e))
 await p.click('.invite')
 const online=process.argv[2]==='online'
@@ -15,8 +15,8 @@ assert.equal(url,await p.evaluate(()=>room))
 let b=await chromium.launch({channel:'msedge'}),phones=[]
 for(let i=0;i<4;i++){
  let t=await b.newPage({viewport:{width:375,height:740}})
- t.setDefaultTimeout(12000);t.on('pageerror',e=>console.log(e))
- let res;for(let attempt=0;attempt<8;attempt++){try{res=await t.goto(url);if(res.ok())break;console.log(res.status())}catch(e){console.log(e.message.split(" at ")[0])}await t.waitForTimeout(4500)}if(!res)throw Error(new URL(url).hostname);console.log(res.status());if(!res.ok())throw Error((await t.innerText('body')).slice(0,200));await t.waitForFunction(()=>state?.players)
+ t.setDefaultTimeout(online?30000:6000);t.on('pageerror',e=>console.log(e))
+ const res=await t.goto(url);assert(res.ok());await t.waitForFunction(()=>state?.players)
  await t.fill('input','Test '+i);await t.click('form button')
  await t.waitForSelector('#game h2')
  phones.push(t)

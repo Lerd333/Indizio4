@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.IO.Compression;
+using System.Threading.Tasks;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -42,7 +44,7 @@ sealed partial class Room : IDisposable {
    ThreadPool.QueueUserWorkItem(Serve,client);
   }catch(Exception){break;}
  }
- void Serve(object item){
+ async void Serve(object item){
   try{using(var c=(TcpClient)item){
    c.ReceiveTimeout=3000;c.SendTimeout=3000;
    var addr=((IPEndPoint)c.Client.RemoteEndPoint).Address;
@@ -61,7 +63,14 @@ sealed partial class Room : IDisposable {
    string data="{}",type="application/json",status="404 Not Found";
    if((online?"https://":"http://")+headers["Host"]==origin && !closed){
     if(lines[0]=="GET "+path+" HTTP/1.1"){data=phone;type="text/html";status="200 OK";}
-    else if(lines[0]=="GET "+path+"state HTTP/1.1"){data=State;status="200 OK";}
+    else if(lines[0]=="GET "+path+"state HTTP/1.1"){
+     string prior;
+     if(online&&headers.TryGetValue("X-Revision",out prior)){
+      for(int wait=0;wait<140&&!closed&&State.StartsWith("{\"revision\":"+prior+",",StringComparison.Ordinal);wait++)await Task.Delay(75);
+     }
+     if(closed)return;
+     data=State;status="200 OK";
+    }
     else if(lines[0]=="POST "+path+"action HTTP/1.1"&&headers["Origin"]==origin&&headers["Content-Type"]=="application/json"){
      int len=int.Parse(headers["Content-Length"]);if(len<1||len>512)return;
      int start=end+4;
@@ -72,7 +81,14 @@ sealed partial class Room : IDisposable {
     }
    }
    var bytes=Encoding.UTF8.GetBytes(data);
-   var head=Encoding.ASCII.GetBytes("HTTP/1.1 "+status+"\r\nContent-Type: "+type+"; charset=utf-8\r\nContent-Length: "+bytes.Length+"\r\nCache-Control: no-store\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n");
+   string encoding="";
+   if(bytes.Length>900&&headers.ContainsKey("Accept-Encoding")&&headers["Accept-Encoding"].Contains("gzip")){
+    using(var buffer=new MemoryStream()){
+     using(var encoder=new GZipStream(buffer,CompressionMode.Compress,true))encoder.Write(bytes,0,bytes.Length);
+     bytes=buffer.ToArray();encoding="\r\nContent-Encoding: gzip";
+    }
+   }
+   var head=Encoding.ASCII.GetBytes("HTTP/1.1 "+status+encoding+"\r\nContent-Type: "+type+"; charset=utf-8\r\nContent-Length: "+bytes.Length+"\r\nCache-Control: no-store\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n");
    stream.Write(head,0,head.Length);stream.Write(bytes,0,bytes.Length);
   }}catch(Exception){}finally{capacity.Release();}
  }
